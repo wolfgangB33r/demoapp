@@ -1,0 +1,9 @@
+{
+  "name": "ai-autocoding-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static website about AI autocoding, served by a dependency-free Node.js server",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
