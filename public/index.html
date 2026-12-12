@@ -8,202 +8,149 @@
   <meta name="description" content="How AI autocoding works, what it is good at, and how to use it responsibly." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=VT323&family=Baloo+2:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = { theme: { extend: {
-      fontFamily: { display: ["Bungee", "Impact", "sans-serif"], term: ["VT323", "Courier New", "monospace"], sans: ["Baloo 2", "Trebuchet MS", "sans-serif"] },
-      colors: { void: "#0d0221", grape: "#240a4a", pink: "#ff2bd6", cyan: "#00f0ff", lime: "#b6ff00", sun: "#fff200", orange: "#ff7a00", violet: "#8a2bff" }
-    } } };
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] } } } };
   </script>
   <style>
-    body {
-      background-color: #0d0221;
-      background-image:
-        linear-gradient(rgba(0,240,255,0.10) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,43,214,0.10) 1px, transparent 1px);
-      background-size: 40px 40px;
-    }
-    .glow-pink { text-shadow: 0 0 6px #ff2bd6, 0 0 18px #ff2bd6, 0 0 36px #ff2bd6; }
-    .glow-cyan { text-shadow: 0 0 6px #00f0ff, 0 0 18px #00f0ff, 0 0 36px #00f0ff; }
-    .glow-lime { text-shadow: 0 0 6px #b6ff00, 0 0 18px #b6ff00; }
-    .box-pink { box-shadow: 0 0 0 3px #ff2bd6, 0 0 18px 2px #ff2bd6, 6px 6px 0 3px #00f0ff; }
-    .box-cyan { box-shadow: 0 0 0 3px #00f0ff, 0 0 18px 2px #00f0ff, 6px 6px 0 3px #ff2bd6; }
-    .box-lime { box-shadow: 0 0 0 3px #b6ff00, 0 0 18px 2px #b6ff00, 6px 6px 0 3px #ff2bd6; }
-    .box-sun { box-shadow: 0 0 0 3px #fff200, 0 0 18px 2px #fff200, 6px 6px 0 3px #8a2bff; }
-    .btn { border: 3px solid #fff; box-shadow: 5px 5px 0 0 #0d0221, 5px 5px 0 3px #fff; transition: transform .1s; }
-    .btn:hover { transform: translate(-2px,-2px) rotate(-1deg); filter: brightness(1.15); }
-    .btn:active { transform: translate(3px,3px); box-shadow: none; }
-    .memphis {
-      background-color: #240a4a;
-      background-image:
-        radial-gradient(#ff2bd6 3px, transparent 3px),
-        radial-gradient(#00f0ff 3px, transparent 3px),
-        linear-gradient(135deg, transparent 75%, #fff200 75%);
-      background-size: 60px 60px, 60px 60px, 30px 30px;
-      background-position: 0 0, 30px 30px, 0 0;
-    }
-    .zigzag { height: 16px; background: linear-gradient(135deg, #fff200 25%, transparent 25%) -8px 0, linear-gradient(225deg, #fff200 25%, transparent 25%) -8px 0, linear-gradient(315deg, #fff200 25%, transparent 25%), linear-gradient(45deg, #fff200 25%, transparent 25%); background-size: 16px 16px; background-color: #ff2bd6; }
-    .rainbow { background: linear-gradient(90deg, #ff2bd6, #ff7a00, #fff200, #b6ff00, #00f0ff, #8a2bff, #ff2bd6); background-size: 200% 100%; animation: slide 6s linear infinite; }
-    @keyframes slide { to { background-position: 200% 0; } }
+    body { background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99,102,241,0.35), transparent), radial-gradient(ellipse 60% 40% at 90% 20%, rgba(139,92,246,0.20), transparent); background-attachment: fixed; }
+    .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); backdrop-filter: blur(12px); }
+    .grad-text { background: linear-gradient(90deg, #60a5fa, #818cf8, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
     @keyframes blink { 50% { opacity: 0; } }
-    .blink { animation: blink 1s step-end infinite; }
-    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    .marquee { display: flex; width: max-content; animation: marquee 22s linear infinite; }
-    .scanlines { background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, transparent 1px 3px); }
+    .cursor { animation: blink 1s step-end infinite; }
     summary::-webkit-details-marker { display: none; }
-    details[open] summary .plus { transform: rotate(45deg); }
-    .plus { transition: transform .15s; display: inline-block; }
+    details[open] summary .chev { transform: rotate(180deg); }
+    .chev { transition: transform .2s; display: inline-block; }
   </style>
 </head>
-<body class="bg-void font-sans text-lg text-white antialiased">
+<body class="bg-slate-950 font-sans text-slate-300 antialiased">
 
-  <header class="fixed inset-x-0 top-0 z-50 border-b-4 border-pink bg-void/95">
-    <div class="rainbow h-2"></div>
-    <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-      <a href="#" class="flex items-center gap-3 font-display uppercase text-cyan glow-cyan">
-        <span class="inline-flex h-9 w-9 -rotate-6 items-center justify-center bg-pink font-display text-sm text-white">AI</span>
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/70 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <a href="#" class="flex items-center gap-2 font-semibold text-white">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 text-xs font-bold text-white shadow-lg shadow-indigo-500/30">AI</span>
         Autocoding
       </a>
-      <div class="hidden gap-8 font-display text-xs uppercase tracking-wider md:flex">
-        <a class="hover:text-lime hover:glow-lime" href="#how">How it works</a>
-        <a class="hover:text-lime" href="#benefits">Totally tubular</a>
-        <a class="hover:text-lime" href="#workflow">Game plan</a>
-        <a class="hover:text-lime" href="#risks">Heads up</a>
-        <a class="hover:text-lime" href="#faq">FAQ</a>
+      <div class="hidden gap-8 text-sm text-slate-400 md:flex">
+        <a class="transition hover:text-white" href="#how">How it works</a>
+        <a class="transition hover:text-white" href="#benefits">Use cases</a>
+        <a class="transition hover:text-white" href="#workflow">Workflow</a>
+        <a class="transition hover:text-white" href="#risks">Governance</a>
+        <a class="transition hover:text-white" href="#faq">FAQ</a>
       </div>
-      <a href="#workflow" class="btn bg-lime px-4 py-2 font-display text-xs uppercase text-void">Surf in &raquo;</a>
+      <a href="#workflow" class="rounded-lg bg-gradient-to-r from-blue-500 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:from-blue-400 hover:to-violet-500">Get started</a>
     </nav>
   </header>
 
-  <section class="relative overflow-hidden pt-40 pb-20">
-    <div class="mx-auto max-w-6xl px-6">
-      <div class="grid items-center gap-12 lg:grid-cols-5">
-        <div class="lg:col-span-3">
-          <span class="inline-block -rotate-2 bg-sun px-3 py-1 font-display text-xs uppercase tracking-widest text-void">Now on the information superhighway!</span>
-          <h1 class="mt-6 font-display text-5xl uppercase leading-[1] sm:text-7xl">
-            <span class="text-cyan glow-cyan">Software</span> that
-            <span class="block text-pink glow-pink">writes itself.</span>
-            <span class="text-lime glow-lime">Whoa.</span>
-          </h1>
-          <p class="mt-8 max-w-xl text-xl font-medium leading-relaxed text-white/90">
-            AI autocoding turns what you want into working, tested code. You say the word, agents plan, build and verify, and humans still call the shots. All that and a bag of chips. Talk to the hand, boilerplate!
-          </p>
-          <div class="mt-10 flex flex-wrap gap-6">
-            <a href="#how" class="btn bg-pink px-7 py-3 font-display uppercase text-white">Check it out</a>
-            <a href="#risks" class="btn bg-cyan px-7 py-3 font-display uppercase text-void">Read the small print</a>
-          </div>
-        </div>
+  <section class="relative overflow-hidden pt-36 pb-24">
+    <div class="mx-auto max-w-6xl px-6 text-center">
+      <span class="inline-block rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1 text-xs font-medium text-indigo-300">Accelerating software delivery with agentic AI</span>
+      <h1 class="mx-auto mt-8 max-w-4xl text-5xl font-extrabold tracking-tight text-white sm:text-7xl">
+        Software that
+        <span class="grad-text">writes itself</span>
+      </h1>
+      <p class="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-slate-400">
+        AI autocoding translates business intent into production-ready, tested code. Agents plan, build and verify, while your engineers retain full control over what ships.
+      </p>
+      <div class="mt-10 flex flex-wrap justify-center gap-4">
+        <a href="#how" class="rounded-lg bg-gradient-to-r from-blue-500 to-violet-600 px-7 py-3 font-semibold text-white shadow-xl shadow-indigo-500/30 transition hover:-translate-y-0.5">Explore the platform</a>
+        <a href="#risks" class="glass rounded-lg px-7 py-3 font-semibold text-white transition hover:bg-white/10">Governance and risk</a>
+      </div>
 
-        <div class="lg:col-span-2">
-          <div class="box-cyan bg-void text-left">
-            <div class="flex items-center justify-between bg-violet px-3 py-2 font-display text-xs uppercase tracking-widest">
-              <span>Agent.exe</span>
-              <span class="flex gap-1"><span class="h-3 w-3 bg-sun"></span><span class="h-3 w-3 bg-lime"></span><span class="h-3 w-3 bg-pink"></span></span>
-            </div>
-            <pre class="scanlines overflow-x-auto p-5 font-term text-xl leading-7 text-lime"><code>&gt; add rate limiting to /orders
-<span class="text-sun">PLAN</span>    read routes/orders.js, middleware/
-<span class="text-sun">EDIT</span>    middleware/rateLimit.js  <span class="text-cyan">+34</span>
-<span class="text-sun">EDIT</span>    routes/orders.js         <span class="text-cyan">+3</span> <span class="text-pink">-1</span>
-<span class="text-sun">TEST</span>    12 passed, 0 failed. Da bomb!
-<span class="text-sun">REVIEW</span>  waiting for human approval<span class="blink">_</span></code></pre>
-          </div>
+      <div class="glass mx-auto mt-16 max-w-3xl overflow-hidden rounded-2xl text-left shadow-2xl shadow-indigo-500/10">
+        <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+          <span class="h-3 w-3 rounded-full bg-red-400/80"></span><span class="h-3 w-3 rounded-full bg-amber-400/80"></span><span class="h-3 w-3 rounded-full bg-emerald-400/80"></span>
+          <span class="ml-3 text-xs text-slate-500">agent session</span>
         </div>
+        <pre class="overflow-x-auto p-6 text-sm leading-7"><code><span class="text-slate-500">$</span> <span class="text-white">add rate limiting to the /orders endpoint</span>
+<span class="text-blue-400">plan</span>    read routes/orders.js, middleware/
+<span class="text-violet-400">edit</span>    middleware/rateLimit.js  <span class="text-emerald-400">+34</span>
+<span class="text-violet-400">edit</span>    routes/orders.js         <span class="text-emerald-400">+3</span> <span class="text-red-400">-1</span>
+<span class="text-blue-400">test</span>    12 passed, 0 failed
+<span class="text-blue-400">review</span>  ready for human approval<span class="cursor text-indigo-300">_</span></code></pre>
       </div>
     </div>
   </section>
 
-  <div class="zigzag"></div>
-  <div class="overflow-hidden border-y-4 border-cyan bg-pink py-2 font-display text-lg uppercase text-white">
-    <div class="marquee">
-      <span class="px-6">Radical &#9733; Totally tubular &#9733; Cowabunga &#9733; Phat code &#9733; As if! &#9733; Not! &#9733; Radical &#9733; Totally tubular &#9733; Cowabunga &#9733; Phat code &#9733; As if! &#9733; Not! &#9733;</span>
-      <span class="px-6">Radical &#9733; Totally tubular &#9733; Cowabunga &#9733; Phat code &#9733; As if! &#9733; Not! &#9733; Radical &#9733; Totally tubular &#9733; Cowabunga &#9733; Phat code &#9733; As if! &#9733; Not! &#9733;</span>
-    </div>
-  </div>
-
-  <section class="bg-grape">
+  <section class="border-y border-white/10 bg-white/[0.02]">
     <div class="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-12 text-center md:grid-cols-4">
-      <div><p class="font-display text-5xl text-pink glow-pink">55%</p><p class="mt-2 text-base">faster task completion in controlled studies*</p></div>
-      <div><p class="font-display text-5xl text-cyan glow-cyan">3x</p><p class="mt-2 text-base">more prototypes explored per sprint*</p></div>
-      <div><p class="font-display text-5xl text-lime glow-lime">24/7</p><p class="mt-2 text-base">agents that never lose context between runs</p></div>
-      <div><p class="font-display text-5xl text-sun">100%</p><p class="mt-2 text-base">changes reviewed by humans before merge</p></div>
+      <div><p class="grad-text text-4xl font-extrabold">55%</p><p class="mt-1 text-sm text-slate-400">faster task completion in controlled studies*</p></div>
+      <div><p class="grad-text text-4xl font-extrabold">3x</p><p class="mt-1 text-sm text-slate-400">more prototypes explored per sprint*</p></div>
+      <div><p class="grad-text text-4xl font-extrabold">24/7</p><p class="mt-1 text-sm text-slate-400">agents that retain context between runs</p></div>
+      <div><p class="grad-text text-4xl font-extrabold">100%</p><p class="mt-1 text-sm text-slate-400">of changes reviewed by humans before merge</p></div>
     </div>
-    <p class="pb-6 text-center font-term text-lg text-white/60">*Illustrative figures. Your mileage may vary by team, codebase and task.</p>
+    <p class="pb-6 text-center text-xs text-slate-500">*Illustrative figures. Results vary by team, codebase and task.</p>
   </section>
 
   <section id="how" class="mx-auto max-w-6xl px-6 py-24">
-    <h2 class="font-display text-4xl uppercase text-cyan glow-cyan sm:text-5xl">How it works</h2>
-    <p class="mt-4 max-w-2xl text-xl text-white/85">Modern coding agents pair a large language model with tools that let them act on a real repo. Think of it as a modem for your brain. Minus the screeching.</p>
-    <div class="mt-12 grid gap-10 md:grid-cols-3">
-      <div class="box-pink bg-void p-6 transition hover:-translate-y-1">
-        <div class="font-display text-5xl text-pink glow-pink">01</div>
-        <h3 class="mt-2 font-display text-xl uppercase">Understand</h3>
-        <p class="mt-2 text-base text-white/85">The agent searches, reads and maps the codebase to build the context it needs before touching anything.</p>
+    <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">How AI autocoding works</h2>
+    <p class="mt-3 max-w-2xl text-slate-400">Modern coding agents combine a large language model with tooling that lets them operate directly on your repositories.</p>
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      <div class="glass rounded-2xl p-6 transition hover:-translate-y-1 hover:border-indigo-400/40">
+        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 font-bold text-white">1</div>
+        <h3 class="text-lg font-semibold text-white">Understand</h3>
+        <p class="mt-2 text-sm text-slate-400">The agent searches, reads and maps the codebase to build the context it needs before making any change.</p>
       </div>
-      <div class="box-cyan bg-void p-6 transition hover:-translate-y-1">
-        <div class="font-display text-5xl text-cyan glow-cyan">02</div>
-        <h3 class="mt-2 font-display text-xl uppercase">Implement</h3>
-        <p class="mt-2 text-base text-white/85">It plans a change, edits files and writes tests, using the same tools an engineer would: grep, build, git.</p>
+      <div class="glass rounded-2xl p-6 transition hover:-translate-y-1 hover:border-indigo-400/40">
+        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 font-bold text-white">2</div>
+        <h3 class="text-lg font-semibold text-white">Implement</h3>
+        <p class="mt-2 text-sm text-slate-400">It plans the change, edits files and writes tests using the same tooling as an engineer: search, build and version control.</p>
       </div>
-      <div class="box-lime bg-void p-6 transition hover:-translate-y-1">
-        <div class="font-display text-5xl text-lime glow-lime">03</div>
-        <h3 class="mt-2 font-display text-xl uppercase">Verify</h3>
-        <p class="mt-2 text-base text-white/85">It runs builds and tests, reads the failures and iterates until the change is green and ready for review.</p>
+      <div class="glass rounded-2xl p-6 transition hover:-translate-y-1 hover:border-indigo-400/40">
+        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 font-bold text-white">3</div>
+        <h3 class="text-lg font-semibold text-white">Verify</h3>
+        <p class="mt-2 text-sm text-slate-400">It runs builds and tests, analyzes failures and iterates until the change passes all checks and is ready for review.</p>
       </div>
     </div>
   </section>
 
-  <section id="benefits" class="memphis border-y-4 border-sun py-24">
+  <section id="benefits" class="border-y border-white/10 bg-white/[0.02] py-24">
     <div class="mx-auto max-w-6xl px-6">
-      <h2 class="inline-block -rotate-1 bg-void px-5 py-2 font-display text-4xl uppercase text-sun sm:text-5xl box-pink">Totally tubular</h2>
-      <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="box-pink bg-void p-6"><h3 class="font-display uppercase text-pink">Boilerplate and scaffolding</h3><p class="mt-2 text-base text-white/85">Endpoints, DTOs, configs and CI pipelines in minutes instead of hours.</p></div>
-        <div class="box-cyan bg-void p-6"><h3 class="font-display uppercase text-cyan">Test generation</h3><p class="mt-2 text-base text-white/85">Cover edge cases and regressions that are easy to skip under deadline.</p></div>
-        <div class="box-lime bg-void p-6"><h3 class="font-display uppercase text-lime">Refactoring and migrations</h3><p class="mt-2 text-base text-white/85">Apply the same change across hundreds of files consistently.</p></div>
-        <div class="box-sun bg-void p-6"><h3 class="font-display uppercase text-sun">Bug fixing from telemetry</h3><p class="mt-2 text-base text-white/85">Jump from a stack trace or failing trace straight to the responsible code.</p></div>
-        <div class="box-pink bg-void p-6"><h3 class="font-display uppercase text-pink">Documentation</h3><p class="mt-2 text-base text-white/85">Keep READMEs, API docs and runbooks in sync with the code.</p></div>
-        <div class="box-cyan bg-void p-6"><h3 class="font-display uppercase text-cyan">Onboarding</h3><p class="mt-2 text-base text-white/85">Ask questions about an unfamiliar repository and get grounded answers.</p></div>
+      <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">High-impact use cases</h2>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-white">Boilerplate and scaffolding</h3><p class="mt-2 text-sm text-slate-400">Endpoints, DTOs, configurations and CI pipelines in minutes instead of hours.</p></div>
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-white">Test generation</h3><p class="mt-2 text-sm text-slate-400">Improve coverage of edge cases and regressions that are often deprioritized under delivery pressure.</p></div>
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-white">Refactoring and migrations</h3><p class="mt-2 text-sm text-slate-400">Apply consistent changes across hundreds of files with predictable results.</p></div>
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-white">Bug fixing from telemetry</h3><p class="mt-2 text-sm text-slate-400">Move from a stack trace or failing trace directly to the responsible code.</p></div>
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-white">Documentation</h3><p class="mt-2 text-sm text-slate-400">Keep READMEs, API documentation and runbooks aligned with the code.</p></div>
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-white">Onboarding</h3><p class="mt-2 text-sm text-slate-400">Ask questions about an unfamiliar repository and receive grounded, context-aware answers.</p></div>
       </div>
     </div>
   </section>
 
   <section id="workflow" class="mx-auto max-w-4xl px-6 py-24">
-    <h2 class="font-display text-4xl uppercase text-pink glow-pink sm:text-5xl">The game plan</h2>
-    <ol class="mt-12 space-y-8">
-      <li class="box-pink flex gap-5 bg-void p-5"><span class="flex h-12 w-12 shrink-0 items-center justify-center bg-pink font-display text-xl">1</span><div><h3 class="font-display uppercase">Write a clear task</h3><p class="mt-1 text-base text-white/85">State the goal, constraints and acceptance criteria. Good prompts look like good tickets.</p></div></li>
-      <li class="box-cyan flex gap-5 bg-void p-5"><span class="flex h-12 w-12 shrink-0 items-center justify-center bg-cyan font-display text-xl text-void">2</span><div><h3 class="font-display uppercase">Let the agent propose a plan</h3><p class="mt-1 text-base text-white/85">Review the approach before any files change. Cheap to correct early.</p></div></li>
-      <li class="box-lime flex gap-5 bg-void p-5"><span class="flex h-12 w-12 shrink-0 items-center justify-center bg-lime font-display text-xl text-void">3</span><div><h3 class="font-display uppercase">Run it against real checks</h3><p class="mt-1 text-base text-white/85">Build, lint, tests and security scans give the agent objective feedback.</p></div></li>
-      <li class="box-sun flex gap-5 bg-void p-5"><span class="flex h-12 w-12 shrink-0 items-center justify-center bg-sun font-display text-xl text-void">4</span><div><h3 class="font-display uppercase">Review and merge</h3><p class="mt-1 text-base text-white/85">A human reads the diff, asks for changes and owns the result.</p></div></li>
+    <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">A workflow built for enterprise delivery</h2>
+    <ol class="mt-12 space-y-8 border-l border-indigo-400/30 pl-8">
+      <li class="relative"><span class="absolute -left-[2.9rem] flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white">1</span><h3 class="font-semibold text-white">Define a clear task</h3><p class="mt-1 text-sm text-slate-400">Specify the goal, constraints and acceptance criteria. Effective prompts read like well-written tickets.</p></li>
+      <li class="relative"><span class="absolute -left-[2.9rem] flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white">2</span><h3 class="font-semibold text-white">Review the proposed plan</h3><p class="mt-1 text-sm text-slate-400">Validate the approach before any files change. Early course correction is inexpensive.</p></li>
+      <li class="relative"><span class="absolute -left-[2.9rem] flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white">3</span><h3 class="font-semibold text-white">Validate against automated checks</h3><p class="mt-1 text-sm text-slate-400">Builds, linting, tests and security scans provide the agent with objective feedback.</p></li>
+      <li class="relative"><span class="absolute -left-[2.9rem] flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white">4</span><h3 class="font-semibold text-white">Review and merge</h3><p class="mt-1 text-sm text-slate-400">An engineer reviews the diff, requests changes where needed and remains accountable for the outcome.</p></li>
     </ol>
   </section>
 
-  <section id="risks" class="border-y-4 border-lime bg-grape py-24">
+  <section id="risks" class="border-y border-white/10 bg-white/[0.02] py-24">
     <div class="mx-auto max-w-6xl px-6">
-      <h2 class="font-display text-4xl uppercase text-lime glow-lime sm:text-5xl">Heads up, dude</h2>
-      <p class="mt-3 max-w-2xl text-xl text-white/85">Generated code is code you are responsible for. Don&rsquo;t have a cow, just treat it that way.</p>
-      <div class="mt-10 grid gap-10 md:grid-cols-2">
-        <div class="box-pink bg-void p-6"><h3 class="font-display uppercase text-pink">Bogus (red flags)</h3><ul class="mt-4 list-disc space-y-2 pl-5 text-base text-white/85"><li>Plausible but wrong code and invented APIs</li><li>Secrets or customer data leaking into prompts</li><li>Vulnerable or unlicensed dependencies</li><li>Over-reliance that erodes team understanding</li></ul></div>
-        <div class="box-lime bg-void p-6"><h3 class="font-display uppercase text-lime">Most excellent (green flags)</h3><ul class="mt-4 list-disc space-y-2 pl-5 text-base text-white/85"><li>Require tests and code review for every change</li><li>Run agents in sandboxes with least privilege</li><li>Scan dependencies and generated code automatically</li><li>Observe agent activity, cost and outcomes</li></ul></div>
+      <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">Governance and risk management</h2>
+      <p class="mt-3 max-w-2xl text-slate-400">Generated code is subject to the same accountability as any other code. Apply the same standards.</p>
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-rose-300">Key risks</h3><ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-400"><li>Plausible but incorrect code and fabricated APIs</li><li>Secrets or customer data exposed in prompts</li><li>Vulnerable or improperly licensed dependencies</li><li>Over-reliance that erodes team knowledge</li></ul></div>
+        <div class="glass rounded-2xl p-6"><h3 class="font-semibold text-emerald-300">Recommended controls</h3><ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-400"><li>Mandatory tests and code review for every change</li><li>Sandboxed agent execution with least privilege</li><li>Automated scanning of dependencies and generated code</li><li>Observability of agent activity, cost and outcomes</li></ul></div>
       </div>
     </div>
   </section>
 
   <section id="faq" class="mx-auto max-w-3xl px-6 py-24">
-    <h2 class="font-display text-4xl uppercase text-sun sm:text-5xl">FAQ (Frequently Asked Qs)</h2>
-    <div class="mt-10 space-y-6">
-      <details class="box-cyan bg-void p-5"><summary class="flex cursor-pointer items-center justify-between font-display uppercase">Will AI replace developers?<span class="plus font-display text-2xl text-cyan">+</span></summary><p class="mt-3 text-base text-white/85">As if! It shifts the work toward specifying, reviewing and designing. Judgment, context and accountability stay human.</p></details>
-      <details class="box-pink bg-void p-5"><summary class="flex cursor-pointer items-center justify-between font-display uppercase">Is autocoded software safe to ship?<span class="plus font-display text-2xl text-pink">+</span></summary><p class="mt-3 text-base text-white/85">Only with the same quality gates as any other code: review, tests, scans and monitoring in production.</p></details>
-      <details class="box-lime bg-void p-5"><summary class="flex cursor-pointer items-center justify-between font-display uppercase">Where should a team start?<span class="plus font-display text-2xl text-lime">+</span></summary><p class="mt-3 text-base text-white/85">Pick low-risk, well-tested areas such as tests, docs and small refactors, then measure and expand.</p></details>
+    <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">Frequently asked questions</h2>
+    <div class="mt-10 space-y-4">
+      <details class="glass rounded-xl p-5"><summary class="flex cursor-pointer items-center justify-between font-semibold text-white">Will AI replace developers?<span class="chev text-indigo-300">&#9662;</span></summary><p class="mt-3 text-sm text-slate-400">It shifts engineering effort toward specification, review and design. Judgment, context and accountability remain with people.</p></details>
+      <details class="glass rounded-xl p-5"><summary class="flex cursor-pointer items-center justify-between font-semibold text-white">Is autocoded software safe to ship?<span class="chev text-indigo-300">&#9662;</span></summary><p class="mt-3 text-sm text-slate-400">Yes, with the same quality gates as any other code: review, testing, security scanning and production monitoring.</p></details>
+      <details class="glass rounded-xl p-5"><summary class="flex cursor-pointer items-center justify-between font-semibold text-white">Where should a team start?<span class="chev text-indigo-300">&#9662;</span></summary><p class="mt-3 text-sm text-slate-400">Start with low-risk, well-tested areas such as tests, documentation and small refactorings. Measure the results, then expand.</p></details>
     </div>
   </section>
 
-  <footer class="border-t-4 border-pink bg-void">
-    <div class="rainbow h-2"></div>
-    <div class="px-6 py-8 text-center font-term text-xl">
-      <p class="font-display text-sm uppercase text-sun"><span class="blink">&#9888;</span> Under construction <span class="blink">&#9888;</span></p>
-      <p class="mt-3 text-cyan">You are visitor #<span class="bg-black px-2 text-lime">004217</span></p>
-      <p class="mt-2 text-white/70">Best viewed in Netscape Navigator 4.0 at 800x600. Built with Node.js and Tailwind CSS, served from a tiny Docker container. Peace out!</p>
-    </div>
+  <footer class="border-t border-white/10 py-10 text-center text-sm text-slate-500">
+    Built with Node.js and Tailwind CSS. Served from a lightweight Docker container.
   </footer>
 </body>
 </html>
