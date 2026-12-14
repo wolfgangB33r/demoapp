@@ -14,12 +14,12 @@
     tailwind.config = { theme: { extend: { fontFamily: { sans: ["Space Grotesk", "ui-sans-serif", "system-ui"] } } } };
   </script>
   <style>
-    body { background-color: #f1f1f1; background-image: radial-gradient(#000 1px, transparent 1px); background-size: 22px 22px; background-attachment: fixed; }
+    body { background-color: #bfdbfe; background-image: radial-gradient(rgba(30,58,138,.25) 1px, transparent 1px), linear-gradient(160deg, #e0f2fe 0%, #bfdbfe 45%, #93c5fd 100%); background-size: 22px 22px, 100% 100%; background-attachment: fixed; }
     .card { background: #fff; border: 2px solid #000; box-shadow: 6px 6px 0 #000; transition: transform .15s, box-shadow .15s; }
     .card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #000; }
     .btn { border: 2px solid #000; box-shadow: 4px 4px 0 #000; transition: transform .15s, box-shadow .15s; }
     .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
-    .marker { background: #000; color: #fff; padding: 0 .25em; display: inline-block; transform: rotate(-2deg); }
+    .marker { background: linear-gradient(135deg, #1e3a8a, #2563eb 60%, #38bdf8); color: #fff; padding: 0 .25em; display: inline-block; transform: rotate(-2deg); }
     @keyframes blink { 50% { opacity: 0; } }
     .cursor { animation: blink 1s step-end infinite; }
     @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -27,6 +27,7 @@
     summary::-webkit-details-marker { display: none; }
     details[open] summary .chev { transform: rotate(180deg); }
     .chev { transition: transform .2s; display: inline-block; }
+    .btn.bg-black { background: linear-gradient(135deg, #1e3a8a, #2563eb 60%, #38bdf8); }
   </style>
 </head>
 <body class="font-sans text-black antialiased">
